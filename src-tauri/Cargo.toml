@@ -1,6 +1,6 @@
 [package]
 name = "flick"
-version = "0.1.1"
+version = "0.1.2"
 description = "Swipe-sorting photo viewer with a simple editor"
 license = "GPL-3.0-or-later"
 edition = "2021"

@@ -8,6 +8,14 @@
 вернуть в «Избранное» или во «Входящие» в любой момент. Сайдкар `.xmp` (от Lightroom
 и других редакторов) переезжает вместе с фото.
 
+![Flick: сортировка](docs/main.jpg)
+
+| Редактор | Режим фокуса, светлая тема |
+|---|---|
+| ![Редактор](docs/editor.jpg) | ![Режим фокуса](docs/focus.jpg) |
+
+<sub>Фото на скриншотах: Wilfredo Rodríguez и Julian Lupyan, Wikimedia Commons (CC0); RAW-образцы с raw.pixls.us (CC0).</sub>
+
 ## Форматы
 
 - **JPEG, PNG, WebP, GIF, BMP** показываются как есть, анимированный GIF анимируется.

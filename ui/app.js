@@ -169,8 +169,10 @@ function layoutCard() {
   const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
   const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
   const gap = parseFloat(cs.rowGap) || 22;
-  const availW = el.stage.clientWidth - padX - 30;
-  const availH = el.stage.clientHeight - padY - el.actions.offsetHeight - gap - el.meta.offsetHeight - 26;
+  // Room for the card's own padding and border (and, outside focus, some air).
+  const focus = document.body.classList.contains('focus');
+  const availW = el.stage.clientWidth - padX - (focus ? 20 : 30);
+  const availH = el.stage.clientHeight - padY - el.actions.offsetHeight - gap - el.meta.offsetHeight - (focus ? 18 : 26);
   const a = S.aspect || 1.5;
   let pw = Math.min(availW, availH * a);
   // Don't blow small pictures up past their own size.
