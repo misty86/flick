@@ -55,6 +55,43 @@
 данные те же, меняется тег ориентации EXIF. Остальное пересчитывается в полном разрешении
 и сохраняется в JPEG с качеством 95. TIFF и PNG сохраняются в 8 бит на канал.
 
+## Установка и обновления
+
+Установщики лежат в [релизах](https://github.com/misty86/flick/releases/latest):
+`Flick_x.y.z_x64-setup.exe` (или `.msi`) для Windows и `Flick_x.y.z_universal.dmg` для macOS
+(Apple Silicon и Intel).
+
+Приложение не подписано сертификатом Apple, поэтому после первой установки на Mac один раз сними
+карантин (или открой через правый клик → «Открыть»):
+
+```sh
+xattr -cr /Applications/Flick.app
+```
+
+Дальше Flick обновляется сам: при запуске и раз в 6 часов он проверяет последний релиз, и если
+вышла новая версия, в верхней панели появляется «Обновить». Flick скачает её, установит и
+перезапустится. Проверить вручную можно в ⚙ → «Обновления». Пакеты обновлений подписаны:
+приложение установит только то, что подписано ключом проекта.
+
+### Выпуск новой версии
+
+1. Подними версию в `src-tauri/tauri.conf.json` и `src-tauri/Cargo.toml`.
+2. Закоммить и отправь тег с этой версией:
+
+   ```sh
+   git tag vX.Y.Z
+   git push origin main vX.Y.Z
+   ```
+
+Workflow `.github/workflows/build.yml` прогонит тесты, соберёт установщики для Windows и macOS,
+подпишет пакеты обновлений ключом из секретов репозитория (`TAURI_SIGNING_PRIVATE_KEY`,
+`TAURI_SIGNING_PRIVATE_KEY_PASSWORD`) и опубликует релиз вместе с `latest.json`. Как только релиз
+появится, установленные копии предложат обновиться.
+
+Закрытый ключ хранится в `~/.tauri/flick.key`, пароль к нему в `~/.tauri/flick.key.password`.
+Держи их копию в надёжном месте: без ключа установленные версии не примут следующие обновления,
+и новую версию придётся один раз поставить вручную.
+
 ## Сборка
 
 ```sh
@@ -63,28 +100,15 @@ cargo tauri build      # установщик: .msi/.exe на Windows, .app/.dmg
 cargo test             # тесты
 ```
 
+Для `cargo tauri build` нужен ключ подписи обновлений (PowerShell):
+
+```powershell
+$env:TAURI_SIGNING_PRIVATE_KEY = Get-Content -Raw ~/.tauri/flick.key
+$env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = Get-Content -Raw ~/.tauri/flick.key.password
+```
+
 - **Windows:** нужны Visual Studio Build Tools (C++) и WebView2 (в Windows 11 уже есть).
 - **macOS:** нужны Xcode Command Line Tools (`xcode-select --install`).
-
-### Готовые установщики через GitHub Actions
-
-Workflow `.github/workflows/build.yml` собирает `.msi`/`.exe` для Windows и универсальный
-`.dmg` для macOS (Apple Silicon и Intel). Запускается тегом:
-
-```sh
-git tag v0.1.0
-git push --tags
-```
-
-или вручную: вкладка **Actions** → **build** → **Run workflow**. Готовые файлы лежат
-в артефактах запуска.
-
-Приложение не подписано. На Mac после установки один раз сними карантин
-(или открой через правый клик → «Открыть»):
-
-```sh
-xattr -cr /Applications/Flick.app
-```
 
 ## Настройки
 
@@ -93,3 +117,7 @@ xattr -cr /Applications/Flick.app
 `~/Library/Application Support/com.flick.photos/config.json` на macOS.
 Миниатюры и конвертированные превью кэшируются в системной папке кэша
 (до 1 ГБ миниатюр, старые удаляются сами).
+
+## Лицензия
+
+[GNU GPL v3](LICENSE) или любая более поздняя версия.

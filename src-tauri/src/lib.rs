@@ -6,6 +6,7 @@ mod media;
 mod meta;
 mod raw;
 mod serve;
+mod update;
 
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -137,6 +138,7 @@ async fn prepare_video(state: State<'_, AppState>, kind: String, rel: String) ->
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .register_asynchronous_uri_scheme_protocol("flick", |ctx, req, responder| {
             let app = ctx.app_handle().clone();
             std::thread::spawn(move || responder.respond(serve::handle(&app, &req)));
@@ -153,6 +155,8 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            update::check_update,
+            update::install_update,
             get_config,
             save_config,
             pick_folder,
