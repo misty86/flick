@@ -35,7 +35,7 @@ const ICON = {
 
 const el = {
   list: $('list'), search: $('search'), card: $('card'), empty: $('empty'), emptyText: $('empty-text'),
-  stage: $('stage'), actions: $('actions'), wrap: $('photo-wrap'), photo: $('photo'), thumb: $('photo-thumb'),
+  stage: $('stage'), wrap: $('photo-wrap'), photo: $('photo'), thumb: $('photo-thumb'),
   video: $('video'), msg: $('photo-msg'), zoomBadge: $('zoom-badge'), backdrop: $('backdrop'),
   title: $('title'), sub: $('sub'), fmt: $('fmt'), exposure: $('exposure'), where: $('where'),
   cardBtn: $('card-btn'), meta: document.querySelector('.card .meta'),
@@ -47,7 +47,6 @@ const el = {
     trash: document.querySelector('.stamp-trash'),
     inbox: document.querySelector('.stamp-inbox'),
   },
-  acts: { fav: $('act-fav'), trash: $('act-trash'), inbox: $('act-inbox') },
 };
 
 // ---------- helpers ----------
@@ -115,7 +114,6 @@ function renderCounts() {
 function renderTabs() {
   document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === S.tab));
   document.documentElement.style.setProperty('--accent', `var(--${S.tab})`);
-  for (const k of KINDS) el.acts[k].classList.toggle('hidden', k === S.tab);
 }
 
 function renderList() {
@@ -168,11 +166,10 @@ function layoutCard() {
   const cs = getComputedStyle(el.stage);
   const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
   const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
-  const gap = parseFloat(cs.rowGap) || 22;
   // Room for the card's own padding and border (and, outside focus, some air).
   const focus = document.body.classList.contains('focus');
   const availW = el.stage.clientWidth - padX - (focus ? 20 : 30);
-  const availH = el.stage.clientHeight - padY - el.actions.offsetHeight - gap - el.meta.offsetHeight - (focus ? 18 : 26);
+  const availH = el.stage.clientHeight - padY - el.meta.offsetHeight - (focus ? 18 : 26);
   const a = S.aspect || 1.5;
   let pw = Math.min(availW, availH * a);
   // Don't blow small pictures up past their own size.
@@ -652,7 +649,6 @@ function startEdit() {
   document.body.classList.add('editing');
   el.stage.classList.add('editing');
   el.card.classList.add('hidden');
-  el.actions.classList.add('hidden');
   el.empty.classList.add('hidden');
   FlickEditor.open({ kind: S.tab, rel: S.cur }, { invoke, toast, onClose: endEdit });
 }
@@ -660,7 +656,6 @@ function startEdit() {
 async function endEdit(savedRel) {
   document.body.classList.remove('editing');
   el.stage.classList.remove('editing');
-  el.actions.classList.remove('hidden');
   if (savedRel) {
     S.cur = savedRel;
     await rescan();
@@ -790,10 +785,6 @@ el.search.addEventListener('input', () => {
   if (!S.cur) showCard({ animate: false });
 });
 
-el.acts.fav.addEventListener('click', () => sortTo('fav'));
-el.acts.trash.addEventListener('click', () => sortTo('trash'));
-el.acts.inbox.addEventListener('click', () => sortTo('inbox'));
-$('act-skip').addEventListener('click', () => step(1));
 $('btn-settings').addEventListener('click', openSettings);
 $('btn-rescan').addEventListener('click', rescan);
 el.toastUndo.addEventListener('click', undo);
